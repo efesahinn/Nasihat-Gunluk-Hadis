@@ -7,11 +7,14 @@ Kilit ekranında her gün bir kısa hadis. İnternet ve üyelik istemez, izin so
 | `ortak/` | Hadis listesi (`hadisler.json`) ve yazı tipleri. İki uygulama da buradan okur. |
 | `android/` | Android uygulaması. Hadisi kilit ekranının duvar kâğıdına yazar, çünkü çoğu Android telefon kilit ekranına widget kabul etmez. |
 | `ios/` | iPhone uygulaması, kilit ekranı ve ana ekran widget'ları |
+| `araclar/` | Hadis metinlerini girmek için küçük bir sayfa |
 | `.github/workflows/` | İki uygulamayı GitHub'da kendiliğinden derleyen ayar |
 
 ## Hadis eklemek
 
-`ortak/hadisler.json` dosyasına satır ekle. İlk hadis 16 Aralık 2026'da görünür, sonra her gün sıradakine geçer, liste bitince başa döner. Şu an yalnızca ilk kayıt gerçek hadistir; diğer ikisi deneme yazısıdır ve yayından önce silinmelidir.
+`araclar/hadis-girisi.html` dosyasını tarayıcıda aç, metinleri yapıştır, `hadisler.json` dosyasını indirip `ortak/` klasörüne koy. İlk hadis 16 Aralık 2026'da görünür, sonra her gün sıradakine geçer, liste bitince başa döner. Şu an yalnızca ilk kayıt gerçek hadistir; diğer ikisi deneme yazısıdır ve yayından önce silinmelidir.
+
+Kurallar: metinler değiştirilmez, her hadisin kaynağı yazılır, en fazla 365 hadis konur. Uygulama ücretsiz ve reklamsız kalır, gelir amacı taşımaz.
 
 ## Android
 

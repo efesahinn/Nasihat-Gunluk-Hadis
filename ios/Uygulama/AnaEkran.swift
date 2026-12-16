@@ -8,6 +8,7 @@ struct AnaEkran: View {
     @State private var simdi = Date()
     @State private var ekli = false
     @State private var yardimAcik = false
+    @State private var hakkindaAcik = false
 
     private var hadis: Hadis { Hadis.gunun(simdi) }
 
@@ -26,7 +27,8 @@ struct AnaEkran: View {
                 ScrollView(showsIndicators: false) {
                     icerik
                         .padding(.horizontal, 28)
-                        .padding(.vertical, 20)
+                        .padding(.top, 20)
+                        .padding(.bottom, 8)
                         .frame(maxWidth: 616)
                         .frame(maxWidth: .infinity, minHeight: g.size.height)
                 }
@@ -39,6 +41,17 @@ struct AnaEkran: View {
             yenile()
         }
         .sheet(isPresented: $yardimAcik) { EklemeYardimi() }
+        .alert("Hakkında", isPresented: $hakkindaAcik) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text("""
+            Hadis metinleri, Diyanet İşleri Başkanlığı’nın “Hadislerle İslam” eserinden alınmıştır.
+
+            Nasihat ücretsiz ve reklamsızdır. Hiçbir kişisel bilgi toplamaz, internete bağlanmaz.
+
+            Yazı tipleri: Literata ve Figtree (SIL Open Font License 1.1).
+            """)
+        }
     }
 
     private var icerik: some View {
@@ -77,6 +90,12 @@ struct AnaEkran: View {
                 HStack(spacing: 12) {
                     ShareLink(item: "\(hadis.metin)\n\n\(hadis.kaynak)") { ikinciDugme("Paylaş") }
                     Button { buyuk.toggle() } label: { ikinciDugme(buyuk ? "Yazıyı küçült" : "Yazıyı büyüt") }
+                }
+                Button { hakkindaAcik = true } label: {
+                    Text("Hakkında")
+                        .font(.custom("Figtree-SemiBold", size: 16, relativeTo: .body))
+                        .foregroundColor(Color(hex: 0xD5DFEC))
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
             }
             .buttonStyle(.plain)

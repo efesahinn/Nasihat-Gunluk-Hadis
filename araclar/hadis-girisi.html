@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Nasihat hadis girişi</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#14223c;font:16px/1.5 system-ui,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:1;background:#14223c;color:#fff;padding:14px max(20px,calc((100vw - 920px)/2));display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:20px;margin:0}
+#sayac{flex:1;color:#d5dfec}
+button,.dosya{font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer;background:#f6e3d3;color:#14223c}
+.dosya{background:#2f4464;color:#fff;display:inline-flex;align-items:center}
+.dosya input{position:absolute;opacity:0;width:1px;height:1px}
+:focus-visible,.dosya:focus-within{outline:3px solid #c9785f;outline-offset:2px}
+main{max-width:920px;margin:auto;padding:20px}
+ol.adim{padding-left:22px;margin:0 0 20px}
+article{border-top:1px solid #cfd8e4;padding:18px 0;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:8px 24px}
+h2{font-size:18px;margin:0}
+a{color:#1d4f91}
+textarea,input[type=text]{width:100%;font:inherit;border:1px solid #8595ab;border-radius:10px;padding:10px;color:inherit;background:#fff}
+textarea{min-height:84px;resize:vertical;font-size:18px}
+label{display:block;font-size:14px;color:#45556e;margin-top:8px}
+.uyari{color:#9c2f1c;font-size:14px;margin:4px 0 0}
+.tamam h2::after{content:" \2713";color:#1f7a4a}
+@media(max-width:640px){article{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hadis girişi</h1>
+  <span id="sayac" role="status"></span>
+  <label class="dosya" style="margin:0;font-size:16px">Dosya aç<input type="file" id="ac" accept=".json"></label>
+  <button id="indir" type="button">hadisler.json indir</button>
+</header>
+<main>
+  <ol class="adim">
+    <li>“Sayfayı aç”a tıkla, hadisi bul ve metnini kopyala.</li>
+    <li>Kutuya yapıştır. Metni değiştirme.</li>
+    <li>Bitince dosyayı indir ve projedeki <b>ortak</b> klasörüne koy.</li>
+  </ol>
+  <div id="liste"></div>
+  <p><button id="yeni" type="button">Yeni hadis ekle</button></p>
+</main>
+<script>
+{
+const SECKI=[{"c": 1, "s": 195, "kaynak": "Tirmizî, Vitr, 21", "konu": "Salavat"}, {"c": 1, "s": 455, "kaynak": "Tirmizî, Birr, 86", "konu": "Tecrübe"}, {"c": 2, "s": 25, "kaynak": "Ebû Dâvûd, Tatavvu’, 27", "konu": "Az ama devamlı amel"}, {"c": 2, "s": 49, "kaynak": "Tirmizî, Deavât, 1", "konu": "Dua"}, {"c": 2, "s": 71, "kaynak": "Tirmizî, Birr, 35", "konu": "Teşekkür"}, {"c": 2, "s": 81, "kaynak": "Tirmizî, Deavât, 118", "konu": "Gecenin son vakti"}, {"c": 2, "s": 93, "kaynak": "İbn Hanbel, I, 446", "konu": "Tövbe"}, {"c": 2, "s": 151, "kaynak": "Nesâî, Muhârebe, 2", "konu": "Namazın önemi"}, {"c": 2, "s": 175, "kaynak": "Müslim, Mesâcid, 262", "konu": "Sabah namazı"}, {"c": 2, "s": 187, "kaynak": "Buhârî, Ezân, 30; Müslim, Mesâcid, 249", "konu": "Cemaatle namaz"}, {"c": 2, "s": 279, "kaynak": "Buhârî, Mevâkîtü’s-salât, 37; Müslim, Mesâcid, 314", "konu": "Unutulan namaz"}, {"c": 2, "s": 311, "kaynak": "Ebû Dâvûd, Salât, 35", "konu": "Ezanla kâmet arası dua"}, {"c": 2, "s": 355, "kaynak": "Muvatta’, Hac, 81", "konu": "Arefe günü duası"}, {"c": 2, "s": 401, "kaynak": "Müslim, Sıyâm, 204", "konu": "Şevval orucu"}, {"c": 2, "s": 413, "kaynak": "Buhârî, Savm, 8", "konu": "Oruçta dürüstlük"}, {"c": 2, "s": 423, "kaynak": "Müslim, Sıyâm, 45; Buhârî, Savm, 20", "konu": "Sahur"}, {"c": 2, "s": 453, "kaynak": "Müslim, Birr, 69", "konu": "Sadaka ve mal"}, {"c": 2, "s": 485, "kaynak": "Buhârî, Edeb, 33", "konu": "Her iyilik sadaka"}, {"c": 2, "s": 533, "kaynak": "İbn Hanbel, II, 108", "konu": "Ruhsatlar"}, {"c": 3, "s": 13, "kaynak": "Ebû Dâvûd, Sünnet, 15", "konu": "Güzel ahlak"}, {"c": 3, "s": 23, "kaynak": "Müslim, Birr, 34", "konu": "Kalp ve amel"}, {"c": 3, "s": 73, "kaynak": "Buhârî, Edeb, 96", "konu": "Sevdiğiyle olmak"}, {"c": 3, "s": 87, "kaynak": "Buhârî, Tevhîd, 2; Müslim, Fedâil, 66", "konu": "Merhamet"}, {"c": 3, "s": 147, "kaynak": "Buhârî, Tefsîr, (Lokman) 2", "konu": "İhsan"}, {"c": 3, "s": 159, "kaynak": "Nesâî, Cihâd, 24", "konu": "İhlas"}, {"c": 3, "s": 217, "kaynak": "Müslim, Îmân, 57", "konu": "Hayâ"}, {"c": 3, "s": 259, "kaynak": "İbn Hanbel, IV, 157", "konu": "Misafir ağırlama"}, {"c": 3, "s": 283, "kaynak": "Müslim, Birr, 11", "konu": "Baba dostlarına vefa"}, {"c": 3, "s": 329, "kaynak": "Müslim, Birr, 69", "konu": "Tevazu"}, {"c": 3, "s": 351, "kaynak": "Buhârî, Îmân, 7", "konu": "Kardeşi için istemek"}, {"c": 3, "s": 371, "kaynak": "Buhârî, Cihâd, 128; Müslim, Zekât, 56", "konu": "Güzel söz"}, {"c": 3, "s": 383, "kaynak": "Müslim, Îmân, 74; Buhârî, Edeb, 31", "konu": "Hayır söylemek ya da susmak"}, {"c": 3, "s": 395, "kaynak": "Ebû Dâvûd, Edeb, 80", "konu": "Her duyduğunu söylememek"}, {"c": 3, "s": 405, "kaynak": "İbn Hanbel, I, 249", "konu": "Hoşgörü"}, {"c": 3, "s": 449, "kaynak": "Tirmizî, Sıfatü’l-kıyâme, 54", "konu": "Başkasının derdine sevinmemek"}, {"c": 3, "s": 471, "kaynak": "İbn Hanbel, II, 407; Ebû Dâvûd, Edeb, 81", "konu": "Hüsn-i zan"}, {"c": 3, "s": 559, "kaynak": "Tirmizî, Zühd, 11; Muvatta’, Hüsnü’l-hulk, 1", "konu": "Faydasız işleri bırakmak"}, {"c": 3, "s": 569, "kaynak": "Ebû Dâvûd, Edeb, 44; İbn Mâce, Zühd, 22", "konu": "Haset"}, {"c": 3, "s": 581, "kaynak": "Tirmizî, Büyû’, 38; Ebû Dâvûd, Büyû’ (İcâre), 79", "konu": "Emanet"}, {"c": 4, "s": 23, "kaynak": "Buhârî, Îmân, 41; Müslim, Zekât, 48", "konu": "Aileye harcamak"}, {"c": 4, "s": 131, "kaynak": "Tirmizî, Birr, 15", "konu": "Küçüğe merhamet, büyüğe saygı"}, {"c": 4, "s": 179, "kaynak": "Tirmizî, Birr, 3", "konu": "Anne baba rızası"}, {"c": 4, "s": 211, "kaynak": "Tirmizî, Radâ’, 11", "konu": "Eşlerin karşılıklı hakları"}, {"c": 4, "s": 347, "kaynak": "Tirmizî, Zühd, 45; Ebû Dâvûd, Edeb, 16", "konu": "Arkadaş seçimi"}, {"c": 4, "s": 367, "kaynak": "İbn Hanbel, I, 405", "konu": "Davet ve hediye"}, {"c": 4, "s": 379, "kaynak": "Muvatta’, Ayn, 7", "konu": "Hasta ziyareti"}, {"c": 4, "s": 387, "kaynak": "Buhârî, Rikâk, 35", "konu": "İşi ehline vermek"}, {"c": 4, "s": 447, "kaynak": "Ebû Dâvûd, Kadâ’ (Akdiye), 31", "konu": "Zarar ve güçlük vermemek"}, {"c": 5, "s": 13, "kaynak": "Müslim, Birr, 49; Muvatta’, Ayn, 3", "konu": "Sıkıntının karşılığı"}, {"c": 5, "s": 35, "kaynak": "İbn Hanbel, I, 153", "konu": "Günün erken vakti"}, {"c": 5, "s": 57, "kaynak": "Buhârî, Zekât, 18; Müslim, Zekât, 95", "konu": "Veren el"}, {"c": 5, "s": 151, "kaynak": "Müslim, Zikir, 38", "konu": "Yardımlaşma"}, {"c": 5, "s": 255, "kaynak": "Buhârî, Müsâkât, 9; Müslim, Selâm, 153", "konu": "Canlılara iyilik"}, {"c": 5, "s": 367, "kaynak": "Ebû Dâvûd, Edeb, 35", "konu": "Kardeşini küçük görmemek"}, {"c": 6, "s": 27, "kaynak": "Tirmizî, Menâkıb, 74", "konu": "İnsanların ortak aslı"}, {"c": 6, "s": 333, "kaynak": "Nesâî, Zekât, 66", "konu": "İsraf ve kibir"}, {"c": 6, "s": 577, "kaynak": "Buhârî, İlim, 11", "konu": "Kolaylaştırmak"}];
+const ANAHTAR='nasihat-giris', EN_COK=365, UZUN=130;
+const el=(t,o={},...c)=>{const e=Object.assign(document.createElement(t),o);e.append(...c);return e};
+let kayit;
+try{kayit=JSON.parse(localStorage.getItem(ANAHTAR))}catch{}
+if(!Array.isArray(kayit))kayit=SECKI.map(x=>({...x,metin:''}));
+const sakla=()=>{try{localStorage.setItem(ANAHTAR,JSON.stringify(kayit))}catch{}};
+// Site kesme işaretini çift tırnak olarak gösteriyor; yalnızca bu hata ve dıştaki tırnaklar düzeltilir.
+const temizle=m=>m.replace(/\s+/g,' ').trim().replace(/([\p{L}])"(?=\p{L})/gu,'$1’').replace(/^[“"]+|[”"]+$/g,'').trim();
+const dolu=()=>kayit.filter(k=>temizle(k.metin)&&k.kaynak.trim());
+const say=()=>{document.getElementById('sayac').textContent=dolu().length+' / '+kayit.length+' hadis girildi'};
+function satir(k){
+  const metin=el('textarea',{value:k.metin,placeholder:'Metni buraya yapıştır'});
+  const kaynak=el('input',{type:'text',value:k.kaynak});
+  const uyari=el('p',{className:'uyari'});
+  const kutu=el('article');
+  const guncelle=()=>{
+    const t=temizle(k.metin);
+    kutu.classList.toggle('tamam',!!t&&!!k.kaynak.trim());
+    uyari.textContent=t.length>UZUN?t.length+' karakter: kilit ekranında yazı küçülür, daha kısa bir hadis seçebilirsin.':t&&!k.kaynak.trim()?'Kaynağı yaz.':'';
+    say();
+  };
+  metin.oninput=()=>{k.metin=metin.value;sakla();guncelle()};
+  metin.onblur=()=>{k.metin=metin.value=temizle(metin.value);sakla();guncelle()};
+  kaynak.oninput=()=>{k.kaynak=kaynak.value;sakla();guncelle()};
+  const sol=el('div',{},el('h2',{textContent:k.konu||'Yeni hadis'}));
+  if(k.c)sol.append(el('div',{textContent:'Cilt '+k.c+', sayfa '+k.s}),el('a',{href:'https://hadislerleislam.diyanet.gov.tr/sayfa.php?CILT='+k.c+'&SAYFA='+k.s,target:'_blank',rel:'noopener',textContent:'Sayfayı aç'}));
+  kutu.append(sol,el('div',{},el('label',{style:'margin-top:0'},'Metin',metin),el('label',{},'Kaynak',kaynak),uyari));
+  guncelle();
+  return kutu;
+}
+const ciz=()=>{document.getElementById('liste').replaceChildren(...kayit.map(satir));say()};
+document.getElementById('yeni').onclick=()=>{
+  if(kayit.length>=EN_COK)return alert('En fazla '+EN_COK+' hadis eklenebilir.');
+  kayit.push({konu:'',kaynak:'',metin:''});sakla();ciz();
+  document.querySelector('#liste article:last-child textarea').focus();
+};
+document.getElementById('indir').onclick=()=>{
+  const d=dolu();
+  if(!d.length)return alert('Önce en az bir hadis gir.');
+  const gorulen=new Set(),tek=d.map(k=>({metin:temizle(k.metin),kaynak:k.kaynak.trim()})).filter(k=>!gorulen.has(k.metin)&&gorulen.add(k.metin)).slice(0,EN_COK);
+  const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(tek,null,2)+'\n'],{type:'application/json'})),download:'hadisler.json'});
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+document.getElementById('ac').onchange=async e=>{
+  try{
+    for(const g of JSON.parse(await e.target.files[0].text())){
+      if(/^Deneme/.test(g.kaynak)||kayit.some(k=>temizle(k.metin)===g.metin))continue;
+      const bos=kayit.find(k=>!k.metin&&k.kaynak===g.kaynak);
+      if(bos)bos.metin=g.metin;else kayit.push({konu:'',kaynak:g.kaynak,metin:g.metin});
+    }
+    sakla();ciz();
+  }catch{alert('Bu dosya okunamadı.')}
+  e.target.value='';
+};
+ciz();
+}
+</script>
+</body>
+</html>

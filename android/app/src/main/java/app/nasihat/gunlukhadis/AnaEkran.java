@@ -42,6 +42,7 @@ public class AnaEkran extends Activity implements View.OnClickListener {
     private Button koy;
     private Button paylas;
     private Button boyut;
+    private Button hakkinda;
     private boolean calisiyor;
 
     @Override
@@ -100,6 +101,9 @@ public class AnaEkran extends Activity implements View.OnClickListener {
         paylas = dugme(17, orta, KOYU_MAVI, Color.WHITE);
         paylas.setText(R.string.paylas);
         boyut = dugme(17, orta, KOYU_MAVI, Color.WHITE);
+        hakkinda = dugme(16, orta, Color.TRANSPARENT, 0xFFD5DFEC);
+        hakkinda.setText(R.string.hakkinda);
+        hakkinda.setMinHeight(dp(48));
 
         icerik = new LinearLayout(this);
         icerik.setOrientation(LinearLayout.VERTICAL);
@@ -118,6 +122,7 @@ public class AnaEkran extends Activity implements View.OnClickListener {
         ikili.addView(paylas, sol);
         ikili.addView(boyut, sag);
         icerik.addView(ikili, alt(12));
+        icerik.addView(hakkinda, alt(4));
 
         ScrollView kaydir = new ScrollView(this);
         kaydir.setFillViewport(true);
@@ -145,7 +150,7 @@ public class AnaEkran extends Activity implements View.OnClickListener {
     private void bosluklariAyarla(int ust, int altBosluk) {
         // Tablette yazılar ekrana yayılmasın diye içerik en fazla 560 dp genişler.
         int yan = Math.max(dp(28), (getResources().getDisplayMetrics().widthPixels - dp(560)) / 2);
-        icerik.setPadding(yan, ust + dp(24), yan, altBosluk + dp(24));
+        icerik.setPadding(yan, ust + dp(24), yan, altBosluk + dp(8));
         sahne.ustBosluk(Math.max(0, ust - dp(16)));
     }
 
@@ -187,6 +192,8 @@ public class AnaEkran extends Activity implements View.OnClickListener {
                     .setType("text/plain")
                     .putExtra(Intent.EXTRA_TEXT, h.metin + "\n\n" + h.kaynak);
             startActivity(Intent.createChooser(gonder, getString(R.string.paylas)));
+        } else if (v == hakkinda) {
+            bilgi(R.string.hakkinda, R.string.hakkinda_metin);
         } else if (v == boyut) {
             Veri.buyukYazi(this, !Veri.buyukYazi(this));
             yenile();
