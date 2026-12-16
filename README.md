@@ -5,7 +5,7 @@ Kilit ekranında her gün bir kısa hadis. İnternet ve üyelik istemez, izin so
 | Klasör | İçinde ne var |
 |---|---|
 | `ortak/` | Hadis listesi (`hadisler.json`) ve yazı tipleri. İki uygulama da buradan okur. |
-| `android/` | Android uygulaması. Hadisi kilit ekranının duvar kâğıdına yazar, çünkü çoğu Android telefon kilit ekranına widget kabul etmez. |
+| `android/` | Android uygulaması. Hadisi, kullanıcının seçtiği fotoğrafın ya da gece manzarasının üstüne yazıp kilit ekranına koyar, çünkü çoğu Android telefon kilit ekranına widget kabul etmez. |
 | `ios/` | iPhone uygulaması, kilit ekranı ve ana ekran widget'ları |
 | `araclar/` | Hocalar için onay listesi |
 | `.github/workflows/` | İki uygulamayı GitHub'da kendiliğinden derleyen ayar |

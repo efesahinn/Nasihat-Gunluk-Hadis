@@ -1,6 +1,8 @@
 package app.nasihat.gunlukhadis;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -9,6 +11,7 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** Seher resmini (gök, hilal, tepeler, cami) ve üstündeki yazıyı çizer. */
@@ -115,31 +118,72 @@ final class Sahne {
         return p;
     }
 
-    /**
-     * Kilit ekranı resmi. Ölçüler dp. Bildirim yokken Android'in büyük saati ekranın
-     * üçte ikisine kadar iner, parmak izi simgesi de yüzde 82'nin altındadır.
-     * Hadis ikisinin arasına, saatin hemen altına yazılır; kaynağı onun altındadır.
-     */
-    static void kilit(Canvas c, float w, float h, Hadis hadis, boolean buyuk,
-                      Typeface yazi, Typeface kucukYazi) {
-        float k = w / 390f;
-        c.drawRect(0, 0, w, h, boya(new LinearGradient(0, 0, 0, h * 0.9f, GECE, UFUK, Shader.TileMode.CLAMP)));
-        manzara(c, k, h * 0.9f - 560 * k, 105);
+    /** Hadisin kilit ekranındaki yeri, ekran boyuna oranla. Üstteki saatin hemen altıdır. */
+    static float yaziUstu(boolean altta) {
+        return altta ? 0.675f : 0.29f;
+    }
 
+    static float yaziAlti(boolean altta) {
+        return altta ? 0.81f : 0.45f;
+    }
+
+    /** Kilit ekranının kendi fotoğrafını seçmeyenler için gece manzarası. Ölçüler dp. */
+    static void kilitManzarasi(Canvas c, float w, float h, boolean altta) {
+        c.drawRect(0, 0, w, h, boya(new LinearGradient(0, 0, 0, h * 0.9f, GECE, UFUK, Shader.TileMode.CLAMP)));
+        manzara(c, w / 390f, h * 0.9f - 560 * w / 390f, 105);
+        // Hilal yazının olmadığı yarıda durur.
         c.save();
-        c.translate(w * 0.85f, h * 0.265f);
+        c.translate(w * 0.8f, h * (altta ? 0.265f : 0.6f));
         c.drawPath(hilal(0, 0, 19, 7.7f, -3.5f, 17f), boya(KREM));
         c.restore();
+    }
 
-        float ust = h * 0.675f;
-        float alt = h * 0.82f;
+    /**
+     * Beyaz yazının okunması için resmin ne kadar karartılacağı (0-1). Yazının arkası
+     * koyuysa neredeyse hiç, bembeyazsa yarı yarıya karartılır.
+     */
+    static float karartma(Bitmap b, boolean altta) {
+        float ust = yaziUstu(altta);
+        float alt = yaziAlti(altta);
+        int[] isik = new int[40 * 20];
+        for (int i = 0; i < isik.length; i++) {
+            int x = (int) ((i % 40 + 0.5f) / 40 * b.getWidth());
+            int y = (int) ((ust + (alt - ust) * (i / 40 + 0.5f) / 20) * b.getHeight());
+            int r = b.getPixel(x, y);
+            isik[i] = (Color.red(r) * 54 + Color.green(r) * 183 + Color.blue(r) * 19) / 256;
+        }
+        Arrays.sort(isik);
+        float parlak = isik[isik.length * 85 / 100] / 255f;
+        return Math.max(0.12f, 1 - 0.44f / Math.max(0.44f, parlak));
+    }
+
+    /** Fotoğrafın yazı gelen bölümünü yumuşak geçişle karartır. */
+    static void karart(Canvas c, float w, float h, boolean altta, float oran) {
+        int koyu = Math.round(255 * oran) << 24;
+        int hafif = Math.round(255 * oran * 0.6f) << 24;
+        float ust = yaziUstu(altta);
+        float alt = yaziAlti(altta);
+        int[] renk = altta ? new int[]{0, koyu, koyu, hafif} : new int[]{hafif, koyu, koyu, 0};
+        float[] yer = altta ? new float[]{ust - 0.16f, ust - 0.02f, alt, 1} : new float[]{0, ust - 0.04f, alt, alt + 0.18f};
+        c.drawRect(0, 0, w, h, boya(new LinearGradient(0, 0, 0, h, renk, yer, Shader.TileMode.CLAMP)));
+    }
+
+    /**
+     * Hadisi ve altına kaynağını yazar. Ölçüler dp. Android kilit ekranı resmini
+     * yüzde 10 kadar büyütüp kenarlarını kestiği için yanlarda geniş boşluk bırakılır.
+     */
+    static void kilitYazisi(Canvas c, float w, float h, Hadis hadis, boolean buyuk, boolean altta,
+                            Typeface yazi, Typeface kucukYazi) {
+        float ust = h * yaziUstu(altta);
+        float alt = h * yaziAlti(altta);
         float kucukBoy = buyuk ? 18 : 16;
         float kaynakYeri = 6 + kucukBoy * 1.3f;
 
         Paint metin = boya(0xFFFFFFFF);
         metin.setTypeface(yazi);
         metin.setTextAlign(Paint.Align.CENTER);
-        List<String> satirlar = sigdir(hadis.metin, metin, buyuk ? 32 : 27, Math.min(w - 48, 480),
+        metin.setShadowLayer(6, 0, 1, 0x80000000);
+        List<String> satirlar = sigdir(hadis.metin, metin, buyuk ? 32 : 27, Math.min(w * 0.82f, 480),
                 alt - ust - kaynakYeri);
         float satir = metin.getTextSize() * SATIR;
         float y = ust;
@@ -147,10 +191,11 @@ final class Sahne {
             c.drawText(s, w / 2, satirTabani(metin, y, satir), metin);
             y += satir;
         }
-        Paint ufak = boya(0xFFE6ECF4);
+        Paint ufak = boya(0xFFF2F5FA);
         ufak.setTypeface(kucukYazi);
         ufak.setTextSize(kucukBoy);
         ufak.setTextAlign(Paint.Align.CENTER);
+        ufak.setShadowLayer(5, 0, 1, 0x80000000);
         c.drawText(hadis.kaynak, w / 2, satirTabani(ufak, y + 6, kucukBoy * 1.3f), ufak);
     }
 

@@ -2,6 +2,7 @@ package app.nasihat.gunlukhadis;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -11,6 +12,8 @@ import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Layout;
 import android.util.TypedValue;
@@ -28,11 +31,12 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** Uygulamanın tek ekranı: günün hadisi ve "Kilit ekranıma koy" düğmesi. */
+/** Uygulamanın tek ekranı: günün hadisi, "Kilit ekranıma koy" düğmesi ve kilit ekranının iki ayarı. */
 public class AnaEkran extends Activity implements View.OnClickListener {
     private static final int KREM = 0xFFF6E3D3;
     private static final int LACIVERT = 0xFF14223C;
     private static final int KOYU_MAVI = 0xFF2F4464;
+    private static final int FOTOGRAF_SEC = 1;
 
     private SahneView sahne;
     private LinearLayout icerik;
@@ -40,6 +44,9 @@ public class AnaEkran extends Activity implements View.OnClickListener {
     private TextView metin;
     private TextView kaynak;
     private Button koy;
+    private LinearLayout kilitAyarlari;
+    private Button arkaPlan;
+    private Button yer;
     private Button paylas;
     private Button boyut;
     private Button hakkinda;
@@ -50,7 +57,7 @@ public class AnaEkran extends Activity implements View.OnClickListener {
      * Sonuç penceresi kaybolmasın diye durum, ekranın değil uygulamanın ömrünce tutulur.
      */
     private static boolean calisiyor;
-    private static Boolean gosterilecekSonuc;
+    private static Integer gosterilecekSonuc;
     private static AnaEkran gorunen;
 
     @Override
@@ -67,14 +74,8 @@ public class AnaEkran extends Activity implements View.OnClickListener {
     protected void onResume() {
         super.onResume();
         gorunen = this;
-        yenile();
+        hepsiniYenile();
         sonucuGoster();
-        arkada(new Runnable() {
-            @Override
-            public void run() {
-                Gunluk.hepsiniYenile(getApplicationContext());
-            }
-        });
     }
 
     @Override
@@ -120,6 +121,9 @@ public class AnaEkran extends Activity implements View.OnClickListener {
 
         koy = dugme(21, kalin, KREM, LACIVERT);
         koy.setMinHeight(dp(68));
+        arkaPlan = dugme(17, orta, KOYU_MAVI, Color.WHITE);
+        arkaPlan.setText(R.string.arka_plan);
+        yer = dugme(17, orta, KOYU_MAVI, Color.WHITE);
         paylas = dugme(17, orta, KOYU_MAVI, Color.WHITE);
         paylas.setText(R.string.paylas);
         boyut = dugme(17, orta, KOYU_MAVI, Color.WHITE);
@@ -137,13 +141,9 @@ public class AnaEkran extends Activity implements View.OnClickListener {
         icerik.addView(bosluk(), esnek(2.1f));
         icerik.addView(koy, alt(28));
 
-        LinearLayout ikili = new LinearLayout(this);
-        LinearLayout.LayoutParams sol = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
-        LinearLayout.LayoutParams sag = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
-        sag.setMarginStart(dp(12));
-        ikili.addView(paylas, sol);
-        ikili.addView(boyut, sag);
-        icerik.addView(ikili, alt(12));
+        kilitAyarlari = ikili(arkaPlan, yer);
+        icerik.addView(kilitAyarlari, alt(12));
+        icerik.addView(ikili(paylas, boyut), alt(12));
         icerik.addView(hakkinda, alt(4));
 
         ScrollView kaydir = new ScrollView(this);
@@ -187,6 +187,9 @@ public class AnaEkran extends Activity implements View.OnClickListener {
         boyut.setText(buyuk ? R.string.kucult : R.string.buyut);
         koy.setText(calisiyor ? R.string.bekle : KilitEkrani.acik(this) ? R.string.konuldu : R.string.koy);
         koy.setEnabled(!calisiyor);
+        arkaPlan.setEnabled(!calisiyor);
+        yer.setText(Veri.yaziAltta(this) ? R.string.yukari_al : R.string.asagi_al);
+        kilitAyarlari.setVisibility(KilitEkrani.acik(this) ? View.VISIBLE : View.GONE);
     }
 
     /** Telefonun yazı boyutu ayarına uyar, ama en uzun kelime ortadan bölünmesin diye gerekirse küçülür. */
@@ -207,7 +210,12 @@ public class AnaEkran extends Activity implements View.OnClickListener {
     public void onClick(View v) {
         if (v == koy) {
             if (KilitEkrani.acik(this)) kaldirmayiSor();
-            else koymayiSor();
+            else arkaPlaniSor(R.string.koy, R.string.koy_metin);
+        } else if (v == arkaPlan) {
+            arkaPlaniSor(R.string.arka_plan, R.string.arka_plan_metin);
+        } else if (v == yer) {
+            Veri.yaziAltta(this, !Veri.yaziAltta(this));
+            hepsiniYenile();
         } else if (v == paylas) {
             Hadis h = Veri.bugun(this);
             Intent gonder = new Intent(Intent.ACTION_SEND)
@@ -218,44 +226,80 @@ public class AnaEkran extends Activity implements View.OnClickListener {
             bilgi(R.string.hakkinda, R.string.hakkinda_metin);
         } else if (v == boyut) {
             Veri.buyukYazi(this, !Veri.buyukYazi(this));
-            yenile();
-            arkada(new Runnable() {
-                @Override
-                public void run() {
-                    Gunluk.hepsiniYenile(getApplicationContext());
-                }
-            });
+            hepsiniYenile();
         }
     }
 
-    private void koymayiSor() {
-        pencere = new AlertDialog.Builder(this)
-                .setTitle(R.string.koy_baslik)
-                .setMessage(R.string.koy_metin)
-                .setNegativeButton(R.string.vazgec, null)
-                .setPositiveButton(R.string.koy_onay, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int hangi) {
-                        kilideKoy();
-                    }
-                })
-                .show();
+    private void hepsiniYenile() {
+        yenile();
+        arkada(new Runnable() {
+            @Override
+            public void run() {
+                Gunluk.hepsiniYenile(getApplicationContext());
+            }
+        });
     }
 
-    private void kilideKoy() {
+    private void arkaPlaniSor(int baslik, int aciklama) {
+        goster(new AlertDialog.Builder(this)
+                .setTitle(baslik)
+                .setMessage(aciklama)
+                .setPositiveButton(R.string.kendi_fotografim, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int hangi) {
+                        fotografSec();
+                    }
+                })
+                .setNeutralButton(R.string.gece_manzarasi, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int hangi) {
+                        kilideKoy(null);
+                    }
+                })
+                .setNegativeButton(R.string.vazgec, null));
+    }
+
+    /** Telefonun kendi fotoğraf seçicisini açar. Uygulama yalnızca seçilen fotoğrafı görür, izin gerekmez. */
+    private void fotografSec() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                startActivityForResult(new Intent("android.provider.action.PICK_IMAGES").setType("image/*"), FOTOGRAF_SEC);
+                return;
+            } catch (ActivityNotFoundException e) {
+                // Bu telefonda yeni seçici yok, aşağıdaki eskisi açılır.
+            }
+        }
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), FOTOGRAF_SEC);
+        } catch (ActivityNotFoundException e) {
+            bilgi(R.string.olmadi_baslik, R.string.secici_yok);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int istek, int sonuc, Intent veri) {
+        super.onActivityResult(istek, sonuc, veri);
+        if (istek == FOTOGRAF_SEC && sonuc == RESULT_OK && veri != null && veri.getData() != null) {
+            kilideKoy(veri.getData());
+        }
+    }
+
+    /** foto boşsa arka plana gece manzarası gelir. */
+    private void kilideKoy(final Uri foto) {
         calisiyor = true;
         yenile();
         final Context uygulama = getApplicationContext();
         new Thread(new Runnable() {
             @Override
             public void run() {
-                final boolean oldu = KilitEkrani.koy(uygulama);
+                final int sonuc = KilitEkrani.koy(uygulama, foto);
                 Gunluk.kur(uygulama);
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
                         calisiyor = false;
-                        gosterilecekSonuc = oldu;
+                        gosterilecekSonuc = sonuc;
                         if (gorunen == null) return;
                         gorunen.yenile();
                         gorunen.sonucuGoster();
@@ -267,10 +311,12 @@ public class AnaEkran extends Activity implements View.OnClickListener {
 
     private void sonucuGoster() {
         if (gosterilecekSonuc == null || (pencere != null && pencere.isShowing())) return;
-        boolean oldu = gosterilecekSonuc;
-        pencere = new AlertDialog.Builder(this)
+        int sonuc = gosterilecekSonuc;
+        boolean oldu = sonuc == KilitEkrani.OLDU;
+        goster(new AlertDialog.Builder(this)
                 .setTitle(oldu ? R.string.oldu_baslik : R.string.olmadi_baslik)
-                .setMessage(oldu ? R.string.oldu_metin : R.string.olmadi_metin)
+                .setMessage(oldu ? R.string.oldu_metin
+                        : sonuc == KilitEkrani.FOTOGRAF_ACILMADI ? R.string.fotograf_acilmadi : R.string.olmadi_metin)
                 .setPositiveButton(R.string.tamam, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int hangi) {
@@ -282,12 +328,11 @@ public class AnaEkran extends Activity implements View.OnClickListener {
                     public void onCancel(DialogInterface d) {
                         gosterilecekSonuc = null;
                     }
-                })
-                .show();
+                }));
     }
 
     private void kaldirmayiSor() {
-        pencere = new AlertDialog.Builder(this)
+        goster(new AlertDialog.Builder(this)
                 .setTitle(R.string.konuldu)
                 .setMessage(R.string.konuldu_metin)
                 .setNegativeButton(R.string.kaldir, new DialogInterface.OnClickListener() {
@@ -302,16 +347,26 @@ public class AnaEkran extends Activity implements View.OnClickListener {
                         });
                     }
                 })
-                .setPositiveButton(R.string.tamam, null)
-                .show();
+                .setPositiveButton(R.string.tamam, null));
     }
 
     private void bilgi(int baslik, int yazi) {
-        pencere = new AlertDialog.Builder(this)
+        goster(new AlertDialog.Builder(this)
                 .setTitle(baslik)
                 .setMessage(yazi)
-                .setPositiveButton(R.string.tamam, null)
-                .show();
+                .setPositiveButton(R.string.tamam, null));
+    }
+
+    /** Düğmeler BÜYÜK HARFLE yazılmaz: dili İngilizce olan telefonda "ı" ve "i" karışır. */
+    private void goster(AlertDialog.Builder b) {
+        pencere = b.show();
+        for (int i = DialogInterface.BUTTON_POSITIVE; i >= DialogInterface.BUTTON_NEUTRAL; i--) {
+            Button d = pencere.getButton(i);
+            if (d == null) continue;
+            d.setAllCaps(false);
+            d.setTextSize(17);
+            d.setLetterSpacing(0);
+        }
     }
 
     private TextView yazi(int sp, Typeface tip, int renk) {
@@ -339,6 +394,17 @@ public class AnaEkran extends Activity implements View.OnClickListener {
         b.setPadding(dp(12), dp(8), dp(12), dp(8));
         b.setOnClickListener(this);
         return b;
+    }
+
+    /** İki düğmeyi yan yana, aynı boyda dizer. */
+    private LinearLayout ikili(Button soldaki, Button sagdaki) {
+        LinearLayout l = new LinearLayout(this);
+        LinearLayout.LayoutParams sol = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+        LinearLayout.LayoutParams sag = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1);
+        sag.setMarginStart(dp(12));
+        l.addView(soldaki, sol);
+        l.addView(sagdaki, sag);
+        return l;
     }
 
     private View bosluk() {

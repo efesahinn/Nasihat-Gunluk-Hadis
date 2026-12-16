@@ -11,7 +11,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.TimeZone;
 
-/** Hadis listesi, yazı tipleri ve tek ayar (yazı boyutu). İnternet kullanmaz. */
+/** Hadis listesi, yazı tipleri ve iki ayar (yazının boyutu ve yeri). İnternet kullanmaz. */
 final class Veri {
     private static Hadis[] liste;
     private static Typeface literata;
@@ -75,5 +75,14 @@ final class Veri {
 
     static void buyukYazi(Context c, boolean buyuk) {
         ayar(c).edit().putBoolean("buyuk", buyuk).apply();
+    }
+
+    /** Yazı kilit ekranında saatin altında (üstte) durur; kullanıcı isterse aşağı alır. */
+    static boolean yaziAltta(Context c) {
+        return ayar(c).getBoolean("altta", false);
+    }
+
+    static void yaziAltta(Context c, boolean altta) {
+        ayar(c).edit().putBoolean("altta", altta).apply();
     }
 }
