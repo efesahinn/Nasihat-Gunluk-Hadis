@@ -116,36 +116,33 @@ final class Sahne {
     }
 
     /**
-     * Kilit ekranı resmi. Ölçüler dp. Saat üstte, parmak izi alanı altta kalsın diye
-     * hadis ekranın ortasının biraz altına yazılır.
+     * Kilit ekranı resmi. Ölçüler dp. Bildirim yokken Android'in büyük saati ekranın
+     * üçte ikisine kadar iner, parmak izi simgesi de yüzde 82'nin altındadır.
+     * Hadis ikisinin arasına, saatin hemen altına yazılır; kaynağı onun altındadır.
      */
     static void kilit(Canvas c, float w, float h, Hadis hadis, boolean buyuk,
                       Typeface yazi, Typeface kucukYazi) {
         float k = w / 390f;
-        c.drawRect(0, 0, w, h, boya(new LinearGradient(0, 0, 0, h * 0.8f, GECE, UFUK, Shader.TileMode.CLAMP)));
-        manzara(c, k, h * 0.82f - 560 * k, 165);
+        c.drawRect(0, 0, w, h, boya(new LinearGradient(0, 0, 0, h * 0.9f, GECE, UFUK, Shader.TileMode.CLAMP)));
+        manzara(c, k, h * 0.9f - 560 * k, 105);
 
-        float en = Math.min(w - 56, 480);
-        float ust = h * 0.45f;
-        float alt = h * 0.745f;
-        float hilalYeri = 42;
-        float kucukBoy = buyuk ? 20 : 17;
-        float kaynakYeri = 10 + kucukBoy * 1.3f;
+        c.save();
+        c.translate(w * 0.85f, h * 0.265f);
+        c.drawPath(hilal(0, 0, 19, 7.7f, -3.5f, 17f), boya(KREM));
+        c.restore();
+
+        float ust = h * 0.675f;
+        float alt = h * 0.82f;
+        float kucukBoy = buyuk ? 18 : 16;
+        float kaynakYeri = 6 + kucukBoy * 1.3f;
 
         Paint metin = boya(0xFFFFFFFF);
         metin.setTypeface(yazi);
-        float yer = alt - ust - hilalYeri - kaynakYeri;
-        List<String> satirlar = sigdir(hadis.metin, metin, buyuk ? 37 : 30, en, yer);
-        float satir = metin.getTextSize() * SATIR;
-        float y = ust + Math.max(0, (yer - satirlar.size() * satir) / 2);
-
-        c.save();
-        c.translate(w / 2, y + 13);
-        c.drawPath(hilal(0, 0, 13, 5.3f, -2.4f, 11.6f), boya(KREM));
-        c.restore();
-        y += hilalYeri;
-
         metin.setTextAlign(Paint.Align.CENTER);
+        List<String> satirlar = sigdir(hadis.metin, metin, buyuk ? 32 : 27, Math.min(w - 48, 480),
+                alt - ust - kaynakYeri);
+        float satir = metin.getTextSize() * SATIR;
+        float y = ust;
         for (String s : satirlar) {
             c.drawText(s, w / 2, satirTabani(metin, y, satir), metin);
             y += satir;
@@ -154,7 +151,7 @@ final class Sahne {
         ufak.setTypeface(kucukYazi);
         ufak.setTextSize(kucukBoy);
         ufak.setTextAlign(Paint.Align.CENTER);
-        c.drawText(hadis.kaynak, w / 2, satirTabani(ufak, y + 10, kucukBoy * 1.3f), ufak);
+        c.drawText(hadis.kaynak, w / 2, satirTabani(ufak, y + 6, kucukBoy * 1.3f), ufak);
     }
 
     /** Widget'ın tamamı. w ve h dp cinsinden; tuval önceden yoğunluğa göre büyütülür. */

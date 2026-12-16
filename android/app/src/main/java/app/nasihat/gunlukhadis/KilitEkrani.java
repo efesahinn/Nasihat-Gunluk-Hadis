@@ -19,7 +19,7 @@ import android.view.Display;
  */
 final class KilitEkrani {
     /** Çizim değişince artırılır, böylece güncellemeden sonra resim yeniden yapılır. */
-    private static final int CIZIM_SURUMU = 1;
+    private static final int CIZIM_SURUMU = 2;
 
     private KilitEkrani() {}
 

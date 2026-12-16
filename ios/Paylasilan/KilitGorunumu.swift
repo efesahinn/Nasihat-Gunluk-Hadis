@@ -7,7 +7,7 @@ struct KilitGorunumu: View {
 
     var body: some View {
         ViewThatFits(in: .vertical) {
-            ForEach([18, 17, 16, 15, 14, 13, 12, 11], id: \.self) { (punto: CGFloat) in
+            ForEach([22, 20, 18, 17, 16, 15, 14, 13, 12, 11], id: \.self) { (punto: CGFloat) in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(hadis.metin)
                         .font(.custom("Figtree-SemiBold", fixedSize: punto))
