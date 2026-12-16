@@ -43,7 +43,15 @@ public class AnaEkran extends Activity implements View.OnClickListener {
     private Button paylas;
     private Button boyut;
     private Button hakkinda;
-    private boolean calisiyor;
+    private AlertDialog pencere;
+
+    /**
+     * Duvar kâğıdı değişince Android renkleri yeniler ve ekranı baştan kurar.
+     * Sonuç penceresi kaybolmasın diye durum, ekranın değil uygulamanın ömrünce tutulur.
+     */
+    private static boolean calisiyor;
+    private static Boolean gosterilecekSonuc;
+    private static AnaEkran gorunen;
 
     @Override
     protected void onCreate(Bundle durum) {
@@ -58,13 +66,27 @@ public class AnaEkran extends Activity implements View.OnClickListener {
     @Override
     protected void onResume() {
         super.onResume();
+        gorunen = this;
         yenile();
+        sonucuGoster();
         arkada(new Runnable() {
             @Override
             public void run() {
                 Gunluk.hepsiniYenile(getApplicationContext());
             }
         });
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (gorunen == this) gorunen = null;
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (pencere != null) pencere.dismiss();
+        super.onDestroy();
     }
 
     /** İşi arka planda yapar, bitince ekranı yeniler. */
@@ -207,7 +229,7 @@ public class AnaEkran extends Activity implements View.OnClickListener {
     }
 
     private void koymayiSor() {
-        new AlertDialog.Builder(this)
+        pencere = new AlertDialog.Builder(this)
                 .setTitle(R.string.koy_baslik)
                 .setMessage(R.string.koy_metin)
                 .setNegativeButton(R.string.vazgec, null)
@@ -233,18 +255,39 @@ public class AnaEkran extends Activity implements View.OnClickListener {
                     @Override
                     public void run() {
                         calisiyor = false;
-                        if (isFinishing() || isDestroyed()) return;
-                        yenile();
-                        bilgi(oldu ? R.string.oldu_baslik : R.string.olmadi_baslik,
-                                oldu ? R.string.oldu_metin : R.string.olmadi_metin);
+                        gosterilecekSonuc = oldu;
+                        if (gorunen == null) return;
+                        gorunen.yenile();
+                        gorunen.sonucuGoster();
                     }
                 });
             }
         }).start();
     }
 
+    private void sonucuGoster() {
+        if (gosterilecekSonuc == null || (pencere != null && pencere.isShowing())) return;
+        boolean oldu = gosterilecekSonuc;
+        pencere = new AlertDialog.Builder(this)
+                .setTitle(oldu ? R.string.oldu_baslik : R.string.olmadi_baslik)
+                .setMessage(oldu ? R.string.oldu_metin : R.string.olmadi_metin)
+                .setPositiveButton(R.string.tamam, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int hangi) {
+                        gosterilecekSonuc = null;
+                    }
+                })
+                .setOnCancelListener(new DialogInterface.OnCancelListener() {
+                    @Override
+                    public void onCancel(DialogInterface d) {
+                        gosterilecekSonuc = null;
+                    }
+                })
+                .show();
+    }
+
     private void kaldirmayiSor() {
-        new AlertDialog.Builder(this)
+        pencere = new AlertDialog.Builder(this)
                 .setTitle(R.string.konuldu)
                 .setMessage(R.string.konuldu_metin)
                 .setNegativeButton(R.string.kaldir, new DialogInterface.OnClickListener() {
@@ -264,7 +307,7 @@ public class AnaEkran extends Activity implements View.OnClickListener {
     }
 
     private void bilgi(int baslik, int yazi) {
-        new AlertDialog.Builder(this)
+        pencere = new AlertDialog.Builder(this)
                 .setTitle(baslik)
                 .setMessage(yazi)
                 .setPositiveButton(R.string.tamam, null)

@@ -7,14 +7,14 @@ Kilit ekranında her gün bir kısa hadis. İnternet ve üyelik istemez, izin so
 | `ortak/` | Hadis listesi (`hadisler.json`) ve yazı tipleri. İki uygulama da buradan okur. |
 | `android/` | Android uygulaması. Hadisi kilit ekranının duvar kâğıdına yazar, çünkü çoğu Android telefon kilit ekranına widget kabul etmez. |
 | `ios/` | iPhone uygulaması, kilit ekranı ve ana ekran widget'ları |
-| `araclar/` | Hadis metinlerini girmek için küçük bir sayfa |
+| `araclar/` | Hocalar için onay listesi |
 | `.github/workflows/` | İki uygulamayı GitHub'da kendiliğinden derleyen ayar |
 
-## Hadis eklemek
+## Hadisler
 
-`araclar/hadis-girisi.html` dosyasını tarayıcıda aç, metinleri yapıştır, `hadisler.json` dosyasını indirip `ortak/` klasörüne koy. İlk hadis 16 Aralık 2026'da görünür, sonra her gün sıradakine geçer, liste bitince başa döner. Şu an yalnızca ilk kayıt gerçek hadistir; diğer ikisi deneme yazısıdır ve yayından önce silinmelidir.
+`ortak/hadisler.json` içinde 68 hadis var. İlki 16 Aralık 2026'da görünür, sonra her gün sıradakine geçer, liste bitince başa döner.
 
-Kurallar: metinler değiştirilmez, her hadisin kaynağı yazılır, en fazla 365 hadis konur. Uygulama ücretsiz ve reklamsız kalır, gelir amacı taşımaz.
+Türkçe metinler Arapça asıllarından hazırlanmış **taslak çevirilerdir** ve yayından önce bir ilahiyatçı tarafından onaylanmalıdır. Arapça asılları, kaynakları ve dereceleriyle birlikte onay listesi: `araclar/hadis-kontrol.csv`.
 
 ## Android
 
@@ -26,6 +26,6 @@ iPhone uygulaması Mac olmadan derlenemez. Proje GitHub'a yüklenince **Actions*
 
 ## Yayından önce
 
-- Diyanet'ten yazılı izin, ardından gerçek hadis metinleri
+- Hadis çevirilerinin ilahiyatçı onayı; istenirse Diyanet metinleriyle değiştirilmesi
 - Uygulama kimliği `app.nasihat.gunlukhadis` ilk yayından sonra değiştirilemez
 - Mağaza imza anahtarı (kaybedilmemeli, projeye konmamalı)

@@ -1,6 +1,9 @@
 # Her değişiklikte iki uygulamayı da bulutta derler. Mac gerekmez.
 name: Kontrol
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   android:
@@ -62,3 +65,26 @@ jobs:
         with:
           name: nasihat-iphone-ekran
           path: ios/ekran.png
+
+  # Son ekran görüntülerini "ekran-goruntuleri" dalında tutar.
+  goruntuler:
+    needs: [android, iphone]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: "*-ekran"
+          path: /tmp/ekran
+      - run: |
+          git checkout --orphan ekran-goruntuleri
+          git rm -rfq .
+          cp -r /tmp/ekran/* .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Ekran görüntüleri ${GITHUB_SHA::7}"
+          git push -f origin ekran-goruntuleri

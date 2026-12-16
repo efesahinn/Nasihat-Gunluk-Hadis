@@ -45,7 +45,7 @@ struct AnaEkran: View {
             Button("Tamam", role: .cancel) {}
         } message: {
             Text("""
-            Hadis metinleri, Diyanet İşleri Başkanlığı’nın “Hadislerle İslam” eserinden alınmıştır.
+            Deneme sürümü: Hadislerin Türkçesi, Arapça asıllarından hazırlanmış taslak çeviridir. Henüz bir ilahiyatçı tarafından onaylanmamıştır.
 
             Nasihat ücretsiz ve reklamsızdır. Hiçbir kişisel bilgi toplamaz, internete bağlanmaz.
 

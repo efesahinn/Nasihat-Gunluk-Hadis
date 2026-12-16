@@ -21,6 +21,6 @@
     <string name="konuldu_metin">Hadis her gün kendiliğinden değişiyor.</string>
     <string name="kaldir">Kaldır</string>
     <string name="hakkinda">Hakkında</string>
-    <string name="hakkinda_metin">Hadis metinleri, Diyanet İşleri Başkanlığı’nın “Hadislerle İslam” eserinden alınmıştır.\n\nNasihat ücretsiz ve reklamsızdır. Hiçbir kişisel bilgi toplamaz, internete bağlanmaz.\n\nYazı tipleri: Literata ve Figtree (SIL Open Font License 1.1).</string>
+    <string name="hakkinda_metin">Deneme sürümü: Hadislerin Türkçesi, Arapça asıllarından hazırlanmış taslak çeviridir. Henüz bir ilahiyatçı tarafından onaylanmamıştır.\n\nNasihat ücretsiz ve reklamsızdır. Hiçbir kişisel bilgi toplamaz, internete bağlanmaz.\n\nYazı tipleri: Literata ve Figtree (SIL Open Font License 1.1).</string>
     <string name="tamam">Tamam</string>
 </resources>
