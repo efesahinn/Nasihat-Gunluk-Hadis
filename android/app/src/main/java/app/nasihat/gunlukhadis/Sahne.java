@@ -154,7 +154,7 @@ final class Sahne {
         }
         Arrays.sort(isik);
         float parlak = isik[isik.length * 85 / 100] / 255f;
-        return Math.max(0.12f, 1 - 0.44f / Math.max(0.44f, parlak));
+        return Math.max(0.12f, 1 - 0.5f / Math.max(0.5f, parlak));
     }
 
     /** Fotoğrafın yazı gelen bölümünü yumuşak geçişle karartır. */

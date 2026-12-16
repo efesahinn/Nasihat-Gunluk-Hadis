@@ -250,13 +250,13 @@ public class AnaEkran extends Activity implements View.OnClickListener {
                         fotografSec();
                     }
                 })
-                .setNeutralButton(R.string.gece_manzarasi, new DialogInterface.OnClickListener() {
+                .setNegativeButton(R.string.gece_manzarasi, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int hangi) {
                         kilideKoy(null);
                     }
                 })
-                .setNegativeButton(R.string.vazgec, null));
+                .setNeutralButton(R.string.vazgec, null));
     }
 
     /** Telefonun kendi fotoğraf seçicisini açar. Uygulama yalnızca seçilen fotoğrafı görür, izin gerekmez. */
