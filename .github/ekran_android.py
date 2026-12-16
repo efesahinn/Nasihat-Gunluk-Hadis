@@ -38,6 +38,9 @@ def kilitle_ve_uyandir():
 
 # Öykünücüde kilit ekranı kapalı gelir.
 adb("shell", "locksettings", "set-disabled", "false", check=False)
+# Yavaş sunucuda telefonun kendi uygulamaları takılınca çıkan pencereler testi örtmesin.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1", check=False)
+time.sleep(20)
 adb("shell", "am", "start", "-W", "-n", "app.nasihat.gunlukhadis/.AnaEkran")
 time.sleep(4)
 ekran("1_uygulama")
