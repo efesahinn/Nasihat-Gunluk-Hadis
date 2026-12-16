@@ -60,11 +60,16 @@ jobs:
           xcrun simctl install "$CIHAZ" build/Build/Products/Debug-iphonesimulator/Nasihat.app
           xcrun simctl launch "$CIHAZ" app.nasihat.gunlukhadis
           sleep 8
-          xcrun simctl io "$CIHAZ" screenshot ekran.png
+          mkdir -p ekran
+          xcrun simctl io "$CIHAZ" screenshot ekran/1_uygulama.png
+          xcrun simctl terminate "$CIHAZ" app.nasihat.gunlukhadis
+          xcrun simctl launch "$CIHAZ" app.nasihat.gunlukhadis -yardim YES
+          sleep 6
+          xcrun simctl io "$CIHAZ" screenshot ekran/2_kilit_widget.png
       - uses: actions/upload-artifact@v4
         with:
           name: nasihat-iphone-ekran
-          path: ios/ekran.png
+          path: ios/ekran/*.png
 
   # Son ekran görüntülerini "ekran-goruntuleri" dalında tutar.
   goruntuler:

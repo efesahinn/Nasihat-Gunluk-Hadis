@@ -36,7 +36,7 @@ struct WidgetGorunumu: View {
 
     var body: some View {
         if boy == .accessoryRectangular {
-            kilitEkrani.widgetZemini { Color.clear }
+            KilitGorunumu(hadis: girdi.hadis).widgetZemini { Color.clear }
         } else {
             anaEkran.widgetZemini { WidgetSahnesi() }
         }
@@ -62,27 +62,6 @@ struct WidgetGorunumu: View {
         }
         .accessibilityElement(children: .combine)
     }
-
-    /// Hadis yarım görünmesin: sığan en büyük yazı seçilir, hiçbiri sığmazsa okumaya çağırır.
-    private var kilitEkrani: some View {
-        ViewThatFits(in: .vertical) {
-            ForEach([15, 13.5, 12, 11], id: \.self) { (punto: CGFloat) in
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(girdi.hadis.metin)
-                        .font(.custom("Literata-SemiBold", fixedSize: punto))
-                    Text(girdi.hadis.kaynak)
-                        .font(.custom("Figtree-SemiBold", fixedSize: 11))
-                }
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Günün hadisi").font(.custom("Figtree-Bold", fixedSize: 16))
-                Text("Okumak için dokun").font(.custom("Figtree-SemiBold", fixedSize: 14))
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Günün hadisi. \(girdi.hadis.metin) \(girdi.hadis.kaynak)")
-    }
 }
 
 extension View {
@@ -104,7 +83,7 @@ struct NasihatWidget: Widget {
         }
         .configurationDisplayName("Günün hadisi")
         .description("Her gün bir kısa hadis.")
-        .supportedFamilies([.systemMedium, .systemLarge, .accessoryRectangular])
+        .supportedFamilies([.accessoryRectangular, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
     }
 }

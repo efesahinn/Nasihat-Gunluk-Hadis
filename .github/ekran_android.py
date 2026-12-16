@@ -36,6 +36,8 @@ def kilitle_ve_uyandir():
     time.sleep(3)
 
 
+# Öykünücüde kilit ekranı kapalı gelir.
+adb("shell", "locksettings", "set-disabled", "false", check=False)
 adb("shell", "am", "start", "-W", "-n", "app.nasihat.gunlukhadis/.AnaEkran")
 time.sleep(4)
 ekran("1_uygulama")
@@ -48,6 +50,9 @@ time.sleep(1)
 ekran("3_konuldu")
 kilitle_ve_uyandir()
 ekran("4_kilit_ekrani")
+pencere = adb("shell", "dumpsys", "window", "policy").decode("utf-8", "replace")
+print("\n".join(s.strip() for s in pencere.splitlines() if "showing" in s.lower() or "keyguard" in s.lower())[:1500])
+print(adb("shell", "dumpsys", "wallpaper").decode("utf-8", "replace")[:2500])
 
 # Ertesi güne geçince hadis kendiliğinden değişmeli.
 adb("root", check=False)

@@ -18,6 +18,7 @@ struct EklemeYardimi: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
+                onizleme
                 bolum("Kilit ekranına ekle", kilitEkrani)
                 bolum("İstersen ana ekrana da ekle", anaEkran)
                 Button { kapat() } label: {
@@ -35,6 +36,23 @@ struct EklemeYardimi: View {
         .background(Color(hex: 0x16243F).ignoresSafeArea())
         .presentationDragIndicator(.visible)
         .preferredColorScheme(.dark)
+    }
+
+    /// Eklenince nasıl duracağını gösteren küçük kilit ekranı.
+    private var onizleme: some View {
+        VStack(spacing: 6) {
+            Text(Date(), style: .time)
+                .font(.custom("Figtree-SemiBold", fixedSize: 64))
+                .environment(\.locale, Locale(identifier: "tr_TR"))
+            KilitGorunumu(hadis: Hadis.gunun(Date()))
+                .frame(width: 160, height: 72)
+                .frame(maxWidth: 336, alignment: .leading)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 24)
+        .frame(maxWidth: .infinity)
+        .background(Color(hex: 0x2C4365), in: RoundedRectangle(cornerRadius: 28))
+        .accessibilityHidden(true)
     }
 
     private func bolum(_ baslik: String, _ adimlar: [String]) -> some View {

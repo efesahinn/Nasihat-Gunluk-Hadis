@@ -35,7 +35,13 @@ struct AnaEkran: View {
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .onAppear(perform: yenile)
+        .onAppear {
+            yenile()
+            #if DEBUG
+            // Bulut testinde ekran görüntüsü almak için: -yardim YES
+            if UserDefaults.standard.bool(forKey: "yardim") { yardimAcik = true }
+            #endif
+        }
         .onChange(of: durum) { _ in yenile() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             yenile()
