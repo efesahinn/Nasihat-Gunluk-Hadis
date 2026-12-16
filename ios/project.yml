@@ -1,0 +1,77 @@
+# Xcode projesi bu dosyadan üretilir: `xcodegen` komutu Nasihat.xcodeproj oluşturur.
+name: Nasihat
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: tr
+settings:
+  base:
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+
+targetTemplates:
+  OrtakIcerik:
+    sources:
+      - path: Paylasilan
+      - path: ../ortak/hadisler.json
+        buildPhase: resources
+      - path: ../ortak/fonts/Literata-SemiBold.ttf
+        buildPhase: resources
+      - path: ../ortak/fonts/Figtree-SemiBold.ttf
+        buildPhase: resources
+      - path: ../ortak/fonts/Figtree-Bold.ttf
+        buildPhase: resources
+
+targets:
+  Nasihat:
+    type: application
+    platform: iOS
+    templates: [OrtakIcerik]
+    sources:
+      - path: Uygulama
+    dependencies:
+      - target: NasihatWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.nasihat.gunlukhadis
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Uygulama/Info.plist
+      properties:
+        CFBundleDisplayName: Nasihat
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: Gece
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts: [Literata-SemiBold.ttf, Figtree-SemiBold.ttf, Figtree-Bold.ttf]
+
+  NasihatWidget:
+    type: app-extension
+    platform: iOS
+    templates: [OrtakIcerik]
+    sources:
+      - path: Widget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.nasihat.gunlukhadis.widget
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Nasihat
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts: [Literata-SemiBold.ttf, Figtree-SemiBold.ttf, Figtree-Bold.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+schemes:
+  Nasihat:
+    build:
+      targets:
+        Nasihat: all
+    run:
+      config: Debug

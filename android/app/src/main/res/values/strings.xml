@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="uygulama_adi">Nasihat</string>
+    <string name="widget_adi">Günün hadisi</string>
+    <string name="widget_aciklama">Her gün bir kısa hadis</string>
+    <string name="gunun_hadisi">Günün hadisi</string>
+    <string name="koy">Kilit ekranıma koy</string>
+    <string name="bekle">Hazırlanıyor…</string>
+    <string name="konuldu">Kilit ekranında</string>
+    <string name="paylas">Paylaş</string>
+    <string name="buyut">Yazıyı büyüt</string>
+    <string name="kucult">Yazıyı küçült</string>
+    <string name="koy_baslik">Kilit ekranına koyulsun mu?</string>
+    <string name="koy_metin">Kilit ekranındaki resmin yerine gece manzarası ve günün hadisi gelir. Hadis her gün kendiliğinden değişir.\n\nAna ekranındaki resim değişmez.</string>
+    <string name="koy_onay">Koy</string>
+    <string name="vazgec">Vazgeç</string>
+    <string name="oldu_baslik">Hazır</string>
+    <string name="oldu_metin">Telefonunu kilitleyip ekranı aç, günün hadisini göreceksin.</string>
+    <string name="olmadi_baslik">Olmadı</string>
+    <string name="olmadi_metin">Bu telefon kilit ekranındaki resmin değiştirilmesine izin vermiyor.</string>
+    <string name="konuldu_metin">Hadis her gün kendiliğinden değişiyor.</string>
+    <string name="kaldir">Kaldır</string>
+    <string name="tamam">Tamam</string>
+</resources>
