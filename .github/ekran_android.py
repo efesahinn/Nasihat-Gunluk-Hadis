@@ -14,22 +14,39 @@ def ekran(ad):
     open(f"{ad}.png", "wb").write(adb("exec-out", "screencap", "-p"))
 
 
-def dokun(yazi, sure=60, ozellik="text", basla=False):
-    """Ekranda bu yazıyı taşıyan (ya da onunla başlayan) öğeye dokunur."""
+def ogeler():
+    """Ekrandaki öğeler: (yazı, açıklama, orta nokta)."""
+    adb("shell", "uiautomator", "dump", "/sdcard/d.xml", check=False)
+    agac = adb("exec-out", "cat", "/sdcard/d.xml", check=False).decode("utf-8", "replace")
+    sonuc = []
+    for dugum in re.findall(r"<node [^>]*>", agac):
+        yazi = re.search(r' text="([^"]*)"', dugum)
+        aciklama = re.search(r' content-desc="([^"]*)"', dugum)
+        x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', dugum).groups())
+        sonuc.append((yazi and yazi.group(1), aciklama and aciklama.group(1), ((x1 + x2) // 2, (y1 + y2) // 2)))
+    return sonuc
+
+
+def bas(yer):
+    adb("shell", "input", "tap", str(yer[0]), str(yer[1]))
+
+
+def dokun(yazi, sure=90):
+    """Ekranda yazısı bu olan ya da açıklaması bununla başlayan öğeye dokunur."""
     son = time.time() + sure
-    agac = ""
+    gorulen = []
     while time.time() < son:
-        adb("shell", "uiautomator", "dump", "/sdcard/d.xml", check=False)
-        agac = adb("exec-out", "cat", "/sdcard/d.xml", check=False).decode("utf-8", "replace")
-        for dugum in re.findall(r"<node [^>]*>", agac):
-            t = re.search(rf' {ozellik}="([^"]*)"', dugum)
-            if t and (t.group(1).startswith(yazi) if basla else t.group(1) == yazi):
-                x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', dugum).groups())
-                adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+        gorulen = ogeler()
+        # Yavaş sunucuda telefonun kendi uygulaması takılırsa "Wait" deyip beklenir.
+        takildi = [o for o in gorulen if o[0] and o[0].endswith("isn't responding")]
+        hedef = [o for o in gorulen if (o[0] == "Wait" if takildi else o[0] == yazi or (o[1] or "").startswith(yazi))]
+        if hedef:
+            bas(hedef[0][2])
+            if not takildi:
                 return
-        time.sleep(1)
+        time.sleep(2 if not takildi else 10)
     ekran("hata")
-    print(re.findall(r' (?:text|content-desc)="([^"]+)"', agac))
+    print([o[:2] for o in gorulen if o[0] or o[1]])
     raise SystemExit(f"Ekranda bulunamadı: {yazi}")
 
 
@@ -95,7 +112,7 @@ ekran("5_arka_plan_sorusu")
 dokun("Kendi fotoğrafım")
 time.sleep(5)
 ekran("6_fotograf_secici")
-dokun("Photo taken", ozellik="content-desc", basla=True)
+dokun("Photo taken")
 dokun("Tamam")
 kilitle_ve_uyandir()
 ekran("7_kilit_fotograf")
