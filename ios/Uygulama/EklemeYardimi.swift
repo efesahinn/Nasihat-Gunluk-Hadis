@@ -5,8 +5,9 @@ struct EklemeYardimi: View {
     @Environment(\.dismiss) private var kapat
 
     private let kilitEkrani = [
-        "Kilit ekranına parmağını basılı tut, “Özelleştir”e dokun.",
-        "Saatin altındaki alana dokun, listeden Nasihat’i seç.",
+        "Kilit ekranına parmağını basılı tut, “Özelleştir”e, sonra soldaki kilit ekranı resmine dokun.",
+        "Saatin altındaki kutuya dokun. Kutu doluysa önce birinin köşesindeki “–” ile yer aç.",
+        "Listeden Nasihat’i bul, hadise dokun.",
         "Sağ üstteki “Bitti”ye dokun."
     ]
     private let anaEkran = [
