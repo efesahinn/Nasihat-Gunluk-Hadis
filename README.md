@@ -12,9 +12,9 @@ Kilit ekranında her gün bir kısa hadis. İnternet ve üyelik istemez, izin so
 
 ## Hadisler
 
-`ortak/hadisler.json` içinde 68 hadis var. İlki 16 Aralık 2026'da görünür, sonra her gün sıradakine geçer, liste bitince başa döner.
+`ortak/hadisler.json` içinde 204 hadis var. İlki 16 Aralık 2026'da görünür, sonra her gün sıradakine geçer, liste bitince başa döner.
 
-Türkçe metinler Arapça asıllarından hazırlanmış **taslak çevirilerdir** ve yayından önce bir ilahiyatçı tarafından onaylanmalıdır. Arapça asılları, kaynakları ve dereceleriyle birlikte onay listesi: `araclar/hadis-kontrol.csv`.
+Türkçe metinler Arapça asıllarından hazırlanmış **taslak çevirilerdir** (uzun hadislerin yalnızca kendi başına anlamlı bir bölümü alındı) ve yayından önce bir ilahiyatçı tarafından onaylanmalıdır. Arapça asılları, kaynakları ve dereceleriyle birlikte onay listesi: `araclar/hadis-kontrol.csv`. Listede "kontrol edilecek" yazan kaynak numaraları ayrıca teyit edilmelidir.
 
 ## Android
 

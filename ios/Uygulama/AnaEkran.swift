@@ -51,7 +51,7 @@ struct AnaEkran: View {
             Button("Tamam", role: .cancel) {}
         } message: {
             Text("""
-            Deneme sürümü: Hadislerin Türkçesi, Arapça asıllarından hazırlanmış taslak çeviridir. Henüz bir ilahiyatçı tarafından onaylanmamıştır.
+            Deneme sürümü: Hadislerin Türkçesi, Arapça asıllarından hazırlanmış taslak çeviridir; bazı uzun hadislerin yalnızca bir bölümü alınmıştır. Henüz bir ilahiyatçı tarafından onaylanmamıştır.
 
             Nasihat ücretsiz ve reklamsızdır. Hiçbir kişisel bilgi toplamaz, internete bağlanmaz.
 
